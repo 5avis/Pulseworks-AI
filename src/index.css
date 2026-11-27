@@ -119,6 +119,8 @@ body {
 }
 
 .sidebar-link {
+  display: block;
+  text-decoration: none;
   text-align: left;
   background: transparent;
   border: none;
@@ -297,6 +299,59 @@ body {
 .empty-state {
   color: #6b7280;
   font-size: 0.95rem;
+}
+
+/* Loading, API error, and page helper styles */
+.status-message {
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.error-banner {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.success-text {
+  color: #15803d;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.page-subtitle {
+  color: #4b5563;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+
+/* Analytics summary cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.stat-label {
+  font-size: 0.88rem;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
 }
 
 /* Mobile responsive rules */

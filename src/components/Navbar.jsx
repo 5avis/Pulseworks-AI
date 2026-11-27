@@ -1,5 +1,5 @@
 // Top navigation bar with brand title and mobile sidebar toggle button
-function Navbar({ taskCount, onToggleSidebar }) {
+function Navbar({ onToggleSidebar }) {
   return (
     <header className="navbar">
       <div className="navbar-left">
@@ -16,7 +16,7 @@ function Navbar({ taskCount, onToggleSidebar }) {
       </div>
 
       <div className="navbar-right">
-        <span className="task-count-pill">{taskCount} Tasks</span>
+        <span className="task-count-pill">Workspace</span>
       </div>
     </header>
   );

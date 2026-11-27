@@ -1,17 +1,12 @@
-// Sidebar with simple priority filters; slides open on mobile screens
-function Sidebar({ isOpen, selectedFilter, onSelectFilter, onClose }) {
-  const filterOptions = [
-    { value: 'all', label: 'All Tasks' },
-    { value: 'high', label: 'High Priority' },
-    { value: 'medium', label: 'Medium Priority' },
-    { value: 'low', label: 'Low Priority' },
-  ];
+import { NavLink } from 'react-router-dom';
 
-  // Update the filter and close the mobile drawer when an item is clicked
-  function handleFilterClick(value) {
-    onSelectFilter(value);
-    onClose();
-  }
+// Sidebar with page navigation links; slides open on mobile screens
+function Sidebar({ isOpen, onClose }) {
+  const navItems = [
+    { to: '/', label: 'Tasks' },
+    { to: '/analytics', label: 'Analytics' },
+    { to: '/settings', label: 'Settings' },
+  ];
 
   return (
     <>
@@ -20,7 +15,7 @@ function Sidebar({ isOpen, selectedFilter, onSelectFilter, onClose }) {
 
       <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
         <div className="sidebar-header">
-          <h2 className="sidebar-title">Filters</h2>
+          <h2 className="sidebar-title">Menu</h2>
           <button
             type="button"
             className="sidebar-close"
@@ -31,18 +26,19 @@ function Sidebar({ isOpen, selectedFilter, onSelectFilter, onClose }) {
           </button>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Task priority filters">
-          {filterOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`sidebar-link ${
-                selectedFilter === option.value ? 'active' : ''
-              }`}
-              onClick={() => handleFilterClick(option.value)}
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                isActive ? 'sidebar-link active' : 'sidebar-link'
+              }
+              onClick={onClose}
             >
-              {option.label}
-            </button>
+              {item.label}
+            </NavLink>
           ))}
         </nav>
       </aside>
