@@ -1,4 +1,34 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
+
+// Embedded schema storing Cloudinary attachment metadata (never the file itself)
+const attachmentSchema = new mongoose.Schema(
+  {
+    url: {
+      type: String,
+      required: [true, 'Attachment URL is required.'],
+      validate: {
+        validator: (value) => /^https:\/\/.+/.test(value),
+        message: 'Attachment URL must use HTTPS.',
+      },
+    },
+    publicId: {
+      type: String,
+      required: [true, 'Attachment publicId is required.'],
+      trim: true,
+    },
+    originalName: {
+      type: String,
+      required: [true, 'Original file name is required.'],
+      trim: true,
+      maxlength: [255, 'File name must be 255 characters or fewer.'],
+    },
+    uploadedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
 
 // Schema for PulseWorks AI tasks linked to a User
 const taskSchema = new mongoose.Schema(
@@ -36,10 +66,14 @@ const taskSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'createdBy user ID is required.'],
     },
+    attachments: {
+      type: [attachmentSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
   }
 );
 
-module.exports = mongoose.model('Task', taskSchema);
+export default mongoose.model('Task', taskSchema);

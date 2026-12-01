@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
-const { z } = require('zod');
+import mongoose from 'mongoose';
+import { z } from 'zod';
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 
 // Zod schemas: only listed fields are kept; extra fields (like role or _id) are stripped
-const createUserSchema = z.object({
+export const createUserSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(60),
   email: z.string().trim().toLowerCase().email('Please enter a valid email.'),
   password: z
@@ -13,13 +13,13 @@ const createUserSchema = z.object({
     .max(128),
 });
 
-const updateUserSchema = createUserSchema
+export const updateUserSchema = createUserSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Provide at least one valid field to update.',
   });
 
-const createTaskSchema = z.object({
+export const createTaskSchema = z.object({
   title: z.string().trim().min(3, 'Title must be at least 3 characters.').max(100),
   description: z
     .string()
@@ -34,7 +34,7 @@ const createTaskSchema = z.object({
     .regex(objectIdRegex, 'createdBy must be a valid MongoDB user ID.'),
 });
 
-const updateTaskSchema = createTaskSchema
+export const updateTaskSchema = createTaskSchema
   .omit({ createdBy: true })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
@@ -42,7 +42,7 @@ const updateTaskSchema = createTaskSchema
   });
 
 // Validate req.body against a Zod schema and replace req.body with clean data
-function validateBody(schema) {
+export function validateBody(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body);
 
@@ -63,18 +63,9 @@ function validateBody(schema) {
 }
 
 // Check that :id route params are valid MongoDB ObjectIds
-function validateObjectId(req, res, next) {
+export function validateObjectId(req, res, next) {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid ID format.' });
   }
   return next();
 }
-
-module.exports = {
-  createUserSchema,
-  updateUserSchema,
-  createTaskSchema,
-  updateTaskSchema,
-  validateBody,
-  validateObjectId,
-};

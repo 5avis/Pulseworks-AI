@@ -1,14 +1,27 @@
+import multer from 'multer';
+
 // Handle requests to routes that do not exist
-function notFound(req, _res, next) {
+export function notFound(req, _res, next) {
   const error = new Error(`Route not found: ${req.originalUrl}`);
   error.statusCode = 404;
   next(error);
 }
 
 // Global error-handling middleware returning clean JSON errors
-function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, _req, res, _next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error.';
+
+  // Handle Multer upload errors (file too large or unexpected upload field)
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      statusCode = 413;
+      message = 'File is too large. Maximum allowed size is 5 MB.';
+    } else {
+      statusCode = 400;
+      message = err.message || 'Invalid file upload.';
+    }
+  }
 
   // Handle invalid MongoDB ObjectId values
   if (err.name === 'CastError') {
@@ -39,5 +52,3 @@ function errorHandler(err, _req, res, _next) {
 
   res.status(statusCode).json(responseBody);
 }
-
-module.exports = { notFound, errorHandler };

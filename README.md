@@ -39,4 +39,5 @@ npm install zod
 | Variable | Description |
 | --- | --- |
 | `VITE_SYSTEM_BANNER` | Message displayed in the top system banner. Leave empty to hide the banner. |
-| `VITE_TASKS_API_URL` | Public API URL used to load initial tasks on the Tasks page. |
+| `VITE_API_BASE_URL` | Backend API base URL (e.g. `http://localhost:5000`). |
+| `VITE_TASKS_API_URL` | Tasks endpoint URL (e.g. `http://localhost:5000/api/tasks`). |

@@ -1,17 +1,21 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
+  addTaskAttachment,
   createTask,
+  deleteTask,
+  deleteTaskAttachment,
+  ensureTaskExists,
   getAllTasks,
   getTaskById,
   updateTask,
-  deleteTask,
-} = require('../controllers/taskController');
-const {
+} from '../controllers/taskController.js';
+import { uploadSingleAttachment } from '../middleware/uploadMiddleware.js';
+import {
   createTaskSchema,
   updateTaskSchema,
   validateBody,
   validateObjectId,
-} = require('../middleware/validateMiddleware');
+} from '../middleware/validateMiddleware.js';
 
 const router = express.Router();
 
@@ -22,4 +26,18 @@ router.get('/:id', validateObjectId, getTaskById);
 router.put('/:id', validateObjectId, validateBody(updateTaskSchema), updateTask);
 router.delete('/:id', validateObjectId, deleteTask);
 
-module.exports = router;
+// Attachment upload and deletion routes
+router.post(
+  '/:id/attachments',
+  validateObjectId,
+  ensureTaskExists,
+  uploadSingleAttachment,
+  addTaskAttachment
+);
+router.delete(
+  '/:id/attachments/:publicId(*)',
+  validateObjectId,
+  deleteTaskAttachment
+);
+
+export default router;

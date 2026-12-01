@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 
 // Zod schema defining validation rules for a new task
@@ -7,38 +7,49 @@ const taskSchema = z.object({
     .string()
     .trim()
     .min(3, 'Title must be at least 3 characters.')
-    .max(80, 'Title must be 80 characters or fewer.'),
+    .max(100, 'Title must be 100 characters or fewer.'),
   description: z
     .string()
     .trim()
     .min(5, 'Description must be at least 5 characters.')
-    .max(300, 'Description must be 300 characters or fewer.'),
+    .max(500, 'Description must be 500 characters or fewer.'),
   priority: z.enum(['low', 'medium', 'high'], {
     message: 'Please choose a valid priority.',
   }),
   dueDate: z.string().min(1, 'Due date is required.'),
+  createdBy: z.string().min(1, 'Please select a user.'),
 });
 
 // Form for creating a new task with client-side Zod validation
-function TaskForm({ onAddTask }) {
+function TaskForm({ users, onAddTask, onCreateSampleUser }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('medium');
   const [dueDate, setDueDate] = useState('');
+  const [createdBy, setCreatedBy] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  // Select the first available user automatically once users finish loading
+  useEffect(() => {
+    if (!createdBy && users.length > 0) {
+      setCreatedBy(users[0]._id);
+    }
+  }, [users, createdBy]);
+
+  async function handleSubmit(event) {
     event.preventDefault();
+    setSubmitError('');
 
-    // Validate the current form values using Zod
     const result = taskSchema.safeParse({
       title,
       description,
       priority,
       dueDate,
+      createdBy,
     });
 
-    // Collect the first error message for each invalid field
     if (!result.success) {
       const fieldErrors = {};
       for (const issue of result.error.issues) {
@@ -51,20 +62,39 @@ function TaskForm({ onAddTask }) {
       return;
     }
 
-    // Pass the clean validated data to the parent component
-    onAddTask(result.data);
-
-    // Reset form inputs and clear any previous errors
-    setTitle('');
-    setDescription('');
-    setPriority('medium');
-    setDueDate('');
-    setErrors({});
+    try {
+      setIsSubmitting(true);
+      await onAddTask(result.data);
+      setTitle('');
+      setDescription('');
+      setPriority('medium');
+      setDueDate('');
+      setErrors({});
+    } catch (err) {
+      setSubmitError(err.message || 'Could not create task.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <section className="task-form-card">
       <h2 className="section-heading">Create New Task</h2>
+
+      {users.length === 0 && (
+        <div className="empty-users-notice">
+          <p className="status-message">
+            No users found in the database yet. Create a sample user to assign tasks:
+          </p>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={onCreateSampleUser}
+          >
+            Create Sample User
+          </button>
+        </div>
+      )}
 
       {/* noValidate disables browser popups so our inline Zod errors show */}
       <form className="task-form" onSubmit={handleSubmit} noValidate>
@@ -133,8 +163,38 @@ function TaskForm({ onAddTask }) {
           </div>
         </div>
 
-        <button type="submit" className="submit-button">
-          Add Task
+        <div className="form-group">
+          <label htmlFor="task-creator">Created By</label>
+          <select
+            id="task-creator"
+            value={createdBy}
+            onChange={(e) => {
+              setCreatedBy(e.target.value);
+              setErrors({ ...errors, createdBy: '' });
+            }}
+          >
+            {users.length === 0 && <option value="">No users available</option>}
+            {users.map((user) => (
+              <option key={user._id} value={user._id}>
+                {user.name} ({user.email})
+              </option>
+            ))}
+          </select>
+          {errors.createdBy && <p className="error-text">{errors.createdBy}</p>}
+        </div>
+
+        {submitError && (
+          <p className="error-text" role="alert">
+            {submitError}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className="submit-button"
+          disabled={isSubmitting || users.length === 0}
+        >
+          {isSubmitting ? 'Creating...' : 'Add Task'}
         </button>
       </form>
     </section>

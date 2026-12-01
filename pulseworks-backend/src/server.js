@@ -1,13 +1,13 @@
-require('dotenv').config();
-const express = require('express');
-const mongoose = require('mongoose');
-const helmet = require('helmet');
-const cors = require('cors');
-const mongoSanitize = require('express-mongo-sanitize');
+import 'dotenv/config';
+import express from 'express';
+import mongoose from 'mongoose';
+import helmet from 'helmet';
+import cors from 'cors';
+import mongoSanitize from 'express-mongo-sanitize';
 
-const userRoutes = require('./routes/userRoutes');
-const taskRoutes = require('./routes/taskRoutes');
-const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+import userRoutes from './routes/userRoutes.js';
+import taskRoutes from './routes/taskRoutes.js';
+import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
 
@@ -19,7 +19,6 @@ const allowedOrigin = process.env.CLIENT_URL;
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without Origin (Postman/Thunder Client) or matching CLIENT_URL
       if (!origin || (allowedOrigin && origin === allowedOrigin)) {
         return callback(null, true);
       }

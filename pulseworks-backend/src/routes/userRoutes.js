@@ -1,17 +1,17 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
   createUser,
   getAllUsers,
   getUserById,
   updateUser,
   deleteUser,
-} = require('../controllers/userController');
-const {
+} from '../controllers/userController.js';
+import {
   createUserSchema,
   updateUserSchema,
   validateBody,
   validateObjectId,
-} = require('../middleware/validateMiddleware');
+} from '../middleware/validateMiddleware.js';
 
 const router = express.Router();
 
@@ -22,4 +22,4 @@ router.get('/:id', validateObjectId, getUserById);
 router.put('/:id', validateObjectId, validateBody(updateUserSchema), updateUser);
 router.delete('/:id', validateObjectId, deleteUser);
 
-module.exports = router;
+export default router;
