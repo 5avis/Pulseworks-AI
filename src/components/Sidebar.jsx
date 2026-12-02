@@ -1,16 +1,24 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-// Sidebar with page navigation links; slides open on mobile screens
+// Sidebar with page navigation links; shows Admin & Settings only for admins
 function Sidebar({ isOpen, onClose }) {
+  const { user } = useAuth();
+
   const navItems = [
     { to: '/', label: 'Tasks' },
     { to: '/analytics', label: 'Analytics' },
-    { to: '/settings', label: 'Settings' },
   ];
+
+  if (user?.role === 'admin') {
+    navItems.push(
+      { to: '/admin', label: 'Admin' },
+      { to: '/settings', label: 'Settings' }
+    );
+  }
 
   return (
     <>
-      {/* Dark overlay shown behind the sidebar on mobile when open */}
       {isOpen && <div className="sidebar-backdrop" onClick={onClose} />}
 
       <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>

@@ -1,24 +1,43 @@
 import mongoose from 'mongoose';
 import { z } from 'zod';
 
-const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+const passwordSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters.')
+  .max(128, 'Password must be 128 characters or fewer.')
+  .regex(/[A-Za-z]/, 'Password must include at least one letter.')
+  .regex(/[0-9]/, 'Password must include at least one number.');
 
-// Zod schemas: only listed fields are kept; extra fields (like role or _id) are stripped
-export const createUserSchema = z.object({
+// Public registration schema: role and _id are not allowed (stripped by Zod)
+export const registerSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(60),
   email: z.string().trim().toLowerCase().email('Please enter a valid email.'),
-  password: z
-    .string()
-    .min(6, 'Password must be at least 6 characters.')
-    .max(128),
+  password: passwordSchema,
 });
 
-export const updateUserSchema = createUserSchema
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Please enter a valid email.'),
+  password: z.string().min(1, 'Password is required.'),
+});
+
+// Admin user creation / management schemas
+export const createUserSchema = registerSchema.extend({
+  role: z.enum(['admin', 'member']).optional(),
+});
+
+export const updateUserSchema = registerSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Provide at least one valid field to update.',
   });
 
+export const updateUserRoleSchema = z.object({
+  role: z.enum(['admin', 'member'], {
+    message: 'Role must be admin or member.',
+  }),
+});
+
+// Task schemas: createdBy is never accepted from req.body (set from req.user)
 export const createTaskSchema = z.object({
   title: z.string().trim().min(3, 'Title must be at least 3 characters.').max(100),
   description: z
@@ -29,13 +48,9 @@ export const createTaskSchema = z.object({
   status: z.enum(['todo', 'in-progress', 'done']).optional(),
   priority: z.enum(['low', 'medium', 'high']).optional(),
   dueDate: z.coerce.date({ message: 'Please provide a valid due date.' }),
-  createdBy: z
-    .string()
-    .regex(objectIdRegex, 'createdBy must be a valid MongoDB user ID.'),
 });
 
 export const updateTaskSchema = createTaskSchema
-  .omit({ createdBy: true })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Provide at least one valid field to update.',
@@ -56,7 +71,6 @@ export function validateBody(schema) {
       });
     }
 
-    // Keep only validated fields so unwanted fields cannot reach Mongoose
     req.body = result.data;
     return next();
   };

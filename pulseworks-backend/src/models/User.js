@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 
-// Schema for PulseWorks AI users
+// Schema for PulseWorks AI users with hashed password and RBAC role
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -19,16 +20,15 @@ const userSchema = new mongoose.Schema(
       match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email address.'],
     },
     password: {
-      // Stores a hashed password string (auth/hashing logic will be added later)
       type: String,
       required: [true, 'Password is required.'],
-      minlength: [6, 'Password must be at least 6 characters.'],
+      minlength: [8, 'Password must be at least 8 characters.'],
       maxlength: [128, 'Password must be 128 characters or fewer.'],
       select: false,
     },
     role: {
       type: String,
-      enum: ['admin', 'manager', 'member'],
+      enum: ['admin', 'member'],
       default: 'member',
     },
   },
@@ -36,6 +36,19 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+// Hash password with bcrypt (12 salt rounds) before saving if modified
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) {
+    return;
+  }
+  this.password = await bcrypt.hash(this.password, 12);
+});
+
+// Compare a plain-text password against the user's stored hash
+userSchema.methods.comparePassword = async function (candidatePassword) {
+  return bcrypt.compare(candidatePassword, this.password);
+};
 
 // Remove the password field whenever a User document is converted to JSON
 userSchema.set('toJSON', {

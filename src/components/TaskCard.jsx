@@ -49,6 +49,7 @@ function TaskCard({ task, apiBaseUrl, onTaskUpdated }) {
         `${apiBaseUrl}/api/tasks/${task._id}/attachments`,
         {
           method: 'POST',
+          credentials: 'include',
           body: formData,
         }
       );
@@ -79,6 +80,7 @@ function TaskCard({ task, apiBaseUrl, onTaskUpdated }) {
         )}`,
         {
           method: 'DELETE',
+          credentials: 'include',
         }
       );
 

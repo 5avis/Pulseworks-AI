@@ -4,11 +4,12 @@ import {
   createTask,
   deleteTask,
   deleteTaskAttachment,
-  ensureTaskExists,
+  ensureTaskAccess,
   getAllTasks,
   getTaskById,
   updateTask,
 } from '../controllers/taskController.js';
+import { protect } from '../middleware/authMiddleware.js';
 import { uploadSingleAttachment } from '../middleware/uploadMiddleware.js';
 import {
   createTaskSchema,
@@ -19,7 +20,9 @@ import {
 
 const router = express.Router();
 
-// CRUD routes for /api/tasks
+// All /api/tasks routes require a logged-in user
+router.use(protect);
+
 router.post('/', validateBody(createTaskSchema), createTask);
 router.get('/', getAllTasks);
 router.get('/:id', validateObjectId, getTaskById);
@@ -30,7 +33,7 @@ router.delete('/:id', validateObjectId, deleteTask);
 router.post(
   '/:id/attachments',
   validateObjectId,
-  ensureTaskExists,
+  ensureTaskAccess,
   uploadSingleAttachment,
   addTaskAttachment
 );

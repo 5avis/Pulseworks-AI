@@ -12,7 +12,7 @@ export function errorHandler(err, _req, res, _next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error.';
 
-  // Handle Multer upload errors (file too large or unexpected upload field)
+  // Handle Multer upload errors
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
       statusCode = 413;
@@ -39,8 +39,14 @@ export function errorHandler(err, _req, res, _next) {
 
   // Handle duplicate unique field errors (e.g., duplicate email)
   if (err.code === 11000) {
-    statusCode = 400;
+    statusCode = 409;
     message = 'A record with that unique value already exists.';
+  }
+
+  // Handle JWT errors
+  if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
+    statusCode = 401;
+    message = 'Invalid or expired session. Please log in again.';
   }
 
   const responseBody = { message };
