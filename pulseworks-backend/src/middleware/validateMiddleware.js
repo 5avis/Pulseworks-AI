@@ -83,3 +83,17 @@ export function validateObjectId(req, res, next) {
   }
   return next();
 }
+
+// Validate { text } for /api/ai/summarize-text using AI_MAX_INPUT_CHARS from .env
+export function validateSummarizeText(req, res, next) {
+  const maxChars = Number(process.env.AI_MAX_INPUT_CHARS) || 4000;
+  const summarizeTextSchema = z.object({
+    text: z
+      .string({ message: 'Text is required.' })
+      .trim()
+      .min(20, 'Text must be at least 20 characters.')
+      .max(maxChars, `Text must be ${maxChars} characters or fewer.`),
+  });
+
+  return validateBody(summarizeTextSchema)(req, res, next);
+}

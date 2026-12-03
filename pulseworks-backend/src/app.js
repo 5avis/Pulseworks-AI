@@ -7,6 +7,8 @@ import mongoSanitize from 'express-mongo-sanitize';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
+import { globalIpLimiter } from './middleware/rateLimitMiddleware.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
@@ -39,9 +41,12 @@ app.use(mongoSanitize());
 app.get('/', (_req, res) => {
   res.status(200).json({
     message: 'PulseWorks AI Backend API is running.',
-    endpoints: ['/api/health', '/api/auth', '/api/users', '/api/tasks'],
+    endpoints: ['/api/health', '/api/auth', '/api/users', '/api/tasks', '/api/ai'],
   });
 });
+
+// Apply IP-based fallback limiter across /api (protects unauthenticated endpoints too)
+app.use('/api', globalIpLimiter);
 
 // Simple health check route
 app.get('/api/health', (_req, res) => {
@@ -52,6 +57,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Catch unknown routes and handle all errors cleanly
 app.use(notFound);

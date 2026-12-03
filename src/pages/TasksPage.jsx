@@ -27,6 +27,13 @@ const apiTaskSchema = z.object({
     .nullable()
     .optional(),
   attachments: z.array(attachmentSchema).default([]),
+  aiSummary: z
+    .object({
+      text: z.string(),
+      generatedAt: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
 });
 
 const apiTaskListSchema = z.array(apiTaskSchema);

@@ -8,19 +8,64 @@ const ALLOWED_IMAGE_TYPES = [
 ];
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-// Displays a single task item along with image attachment upload and thumbnail list
+// Displays a task item with AI auto-summary and image attachment upload/delete
 function TaskCard({ task, apiBaseUrl, onTaskUpdated }) {
   const [isUploading, setIsUploading] = useState(false);
   const [deletingPublicId, setDeletingPublicId] = useState('');
   const [attachmentError, setAttachmentError] = useState('');
 
+  const [summary, setSummary] = useState(task.aiSummary?.text || '');
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [aiError, setAiError] = useState('');
+
   const formattedDueDate = task.dueDate ? String(task.dueDate).slice(0, 10) : '';
   const attachments = task.attachments || [];
+
+  // Call the backend AI proxy to generate or regenerate a plain-text summary
+  async function handleSummarize(refresh = false) {
+    setAiError('');
+
+    try {
+      setIsSummarizing(true);
+
+      const url = refresh
+        ? `${apiBaseUrl}/api/ai/summarize-task/${task._id}?refresh=true`
+        : `${apiBaseUrl}/api/ai/summarize-task/${task._id}`;
+
+      const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.status === 429) {
+        throw new Error('Too many requests, try again later');
+      }
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not generate AI summary.');
+      }
+
+      setSummary(data.summary);
+      setIsSummaryOpen(true);
+      onTaskUpdated({
+        ...task,
+        aiSummary: {
+          text: data.summary,
+          generatedAt: data.generatedAt,
+        },
+      });
+    } catch (err) {
+      setAiError(err.message || 'Could not generate AI summary.');
+    } finally {
+      setIsSummarizing(false);
+    }
+  }
 
   // Validate selected image on the client and upload it with FormData
   async function handleFileChange(event) {
     const file = event.target.files?.[0];
-    // Reset input so choosing the same file again triggers onChange
     event.target.value = '';
 
     if (!file) {
@@ -112,6 +157,52 @@ function TaskCard({ task, apiBaseUrl, onTaskUpdated }) {
         <span className="task-due-date">Due: {formattedDueDate}</span>
         {task.createdBy?.name && (
           <span className="task-creator">By: {task.createdBy.name}</span>
+        )}
+      </div>
+
+      {/* AI Auto-Summarizer controls and collapsible plain-text box */}
+      <div className="ai-section">
+        {!summary ? (
+          <button
+            type="button"
+            className="ai-button"
+            onClick={() => handleSummarize(false)}
+            disabled={isSummarizing}
+          >
+            {isSummarizing ? 'Summarizing...' : 'Summarize with AI'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ai-button"
+            onClick={() => setIsSummaryOpen(!isSummaryOpen)}
+            disabled={isSummarizing}
+          >
+            {isSummaryOpen ? 'Hide AI Summary' : 'Show AI Summary'}
+          </button>
+        )}
+
+        {aiError && (
+          <p className="error-text" role="alert">
+            {aiError}
+          </p>
+        )}
+
+        {summary && isSummaryOpen && (
+          <div className="ai-summary-box">
+            <div className="ai-summary-header">
+              <span className="ai-summary-label">AI Summary</span>
+              <button
+                type="button"
+                className="ai-regenerate-btn"
+                onClick={() => handleSummarize(true)}
+                disabled={isSummarizing}
+              >
+                {isSummarizing ? 'Regenerating...' : 'Regenerate'}
+              </button>
+            </div>
+            <p className="ai-summary-text">{summary}</p>
+          </div>
         )}
       </div>
 

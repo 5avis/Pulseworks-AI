@@ -70,6 +70,15 @@ const taskSchema = new mongoose.Schema(
       type: [attachmentSchema],
       default: [],
     },
+    aiSummary: {
+      text: {
+        type: String,
+        trim: true,
+      },
+      generatedAt: {
+        type: Date,
+      },
+    },
   },
   {
     timestamps: true,
